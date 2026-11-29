@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Geolocalización consciente y reutilizable con patrón de pre-permiso.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GeoPWA">
+  <title>Geolocalización Consciente</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <img src="./icons/icon-192.png" alt="" width="40" height="40">
+    <div>
+      <h1>Reporte con Ubicación</h1>
+      <p class="subtitulo">Tema 6.3 · geo-helper.js</p>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <!-- Formulario de reporte (flujo de negocio que consume geo-helper.js) -->
+    <section class="tarjeta">
+      <h2>Reporte técnico</h2>
+      <label for="descripcion">Descripción del incidente</label>
+      <textarea id="descripcion" rows="3" placeholder="Ej. Lámpara fundida en parada del transporte"></textarea>
+
+      <button id="btnAdjuntar" class="boton boton-primario" type="button">
+        📍 Adjuntar mi ubicación
+      </button>
+      <p id="estadoPermiso" class="texto-suave">Estado del permiso: consultando…</p>
+    </section>
+
+    <!-- Paso 1: Tarjeta de pre-permiso (solo cuando el estado es 'prompt') -->
+    <section id="tarjetaPrePermiso" class="tarjeta tarjeta-info" hidden>
+      <h2>¿Por qué pedimos tu ubicación?</h2>
+      <p>
+        Necesitamos tu ubicación para <strong>adjuntar las coordenadas al reporte técnico</strong>
+        y calcular la <strong>zona de servicio más cercana</strong>. Solo se lee una vez,
+        cuando tú lo confirmas, y no se rastrea en segundo plano.
+      </p>
+      <p class="texto-suave">
+        Al continuar, tu navegador mostrará su propio aviso de permiso.
+      </p>
+      <div class="fila-botones">
+        <button id="btnConfirmarUbicacion" class="boton boton-primario" type="button">
+          Compartir mi ubicación
+        </button>
+        <button id="btnUsarManual" class="boton boton-secundario" type="button">
+          Prefiero elegir mi zona
+        </button>
+      </div>
+    </section>
+
+    <!-- Indicador de carga -->
+    <section id="cargando" class="tarjeta" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="textoCargando">Obteniendo coordenadas…</p>
+    </section>
+
+    <!-- Mensajes de error -->
+    <section id="mensajeError" class="tarjeta tarjeta-error" role="alert" hidden></section>
+
+    <!-- Resultado + diagnóstico de precisión -->
+    <section id="resultado" class="tarjeta" hidden>
+      <h2>Ubicación adjunta</h2>
+      <div id="insigniaPrecision" class="insignia"></div>
+      <dl class="datos">
+        <dt>Latitud</dt><dd id="valLatitud">—</dd>
+        <dt>Longitud</dt><dd id="valLongitud">—</dd>
+        <dt>Precisión (accuracy)</dt><dd id="valPrecision">—</dd>
+        <dt>Fuente probable</dt><dd id="valFuente">—</dd>
+        <dt>Hora de lectura</dt><dd id="valHora">—</dd>
+        <dt>Zona más cercana</dt><dd id="valZona">—</dd>
+      </dl>
+      <a id="enlaceMapa" class="enlace" href="#" target="_blank" rel="noopener">Ver en el mapa</a>
+    </section>
+
+    <!-- Plan B: selector manual de zona -->
+    <section id="planB" class="tarjeta tarjeta-aviso" hidden>
+      <h2>Plan B: elige tu zona manualmente</h2>
+      <p id="instruccionesReactivar" class="texto-suave" hidden></p>
+      <label for="selectorZona">Zona / municipio</label>
+      <select id="selectorZona">
+        <option value="">— Selecciona una zona —</option>
+      </select>
+      <div class="fila-botones">
+        <button id="btnGuardarZona" class="boton boton-primario" type="button">Usar esta zona</button>
+        <button id="btnReintentar" class="boton boton-secundario" type="button">Reintentar GPS</button>
+      </div>
+      <p id="zonaElegida" class="texto-exito" hidden></p>
+    </section>
+
+    <!-- Reutilización 2: lectura rápida de baja precisión -->
+    <section class="tarjeta">
+      <h2>Zona de servicio cercana</h2>
+      <p class="texto-suave">
+        Reutiliza el mismo helper con <code>enableHighAccuracy: false</code> y
+        <code>maximumAge: 60000</code> (lectura rápida y de bajo consumo).
+      </p>
+      <button id="btnCercanas" class="boton boton-secundario" type="button">Buscar zona cercana</button>
+      <p id="resultadoCercanas" class="texto-suave"></p>
+    </section>
+
+    <!-- Información del dispositivo -->
+    <section class="tarjeta">
+      <h2>Diagnóstico del entorno</h2>
+      <dl class="datos">
+        <dt>Plataforma</dt><dd id="valPlataforma">—</dd>
+        <dt>Modo</dt><dd id="valModo">—</dd>
+        <dt>Contexto seguro (HTTPS)</dt><dd id="valHttps">—</dd>
+      </dl>
+      <p id="notaPlataforma" class="texto-suave"></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <small>100% Vanilla JS · Promesas con .then()/.catch() · Sin librerías</small>
+  </footer>
+
+  <!-- Orden de carga: primero el helper, luego la app -->
+  <script src="./geo-helper.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
